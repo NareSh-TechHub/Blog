@@ -25,6 +25,9 @@ namespace BlogApp.API.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] CreateBlogPostRequestDto request)
         {
+            if (request.PublishedDate.Kind != DateTimeKind.Utc)
+                return BadRequest("PublishedDate must be a UTC timestamp.");
+
             //Convert DTO to Domain model
             var blogPost = new BlogPost()
             {
@@ -147,6 +150,9 @@ namespace BlogApp.API.Controllers
         [Route("{id:Guid}")]
         public async Task<IActionResult> EditBlogPost([FromRoute] Guid id, UpdateBlogPostRequestDto request)
         {
+            if (request.PublishedDate.Kind != DateTimeKind.Utc)
+                return BadRequest("PublishedDate must be a UTC timestamp.");
+
             //Convert Dto to Domain
             var blogPost = new BlogPost
             {

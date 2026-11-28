@@ -28,6 +28,10 @@ namespace BlogApp.API.Models.Configuration
             builder.Property(b => b.UserId)
                 .IsRequired();
 
+            builder.Property(b => b.PublishedDate)
+                .HasColumnType("timestamp with time zone")
+                .IsRequired();
+
             builder.HasOne(b => b.User)
                 .WithMany()
                 .HasForeignKey(b => b.UserId)

@@ -75,10 +75,13 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-
 builder.Services.AddDbContext<ApplicationDBContext>(options => {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("BlogAppConnectionString"));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("BlogAppConnectionString"));
 });
+
+//builder.Services.AddDbContext<ApplicationDBContext>(options => {
+//    options.UseSqlServer(builder.Configuration.GetConnectionString("BlogAppConnectionString"));
+//});
 
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IBlogPostRepository, BlogPostRepository>();
