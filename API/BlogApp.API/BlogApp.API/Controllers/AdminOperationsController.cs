@@ -10,7 +10,9 @@ namespace BlogApp.API.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize(Roles = "SuperAdmin, Admin")]
-    public class AdminOperationsController(UserManager<IdentityUser> userManager) 
+    public class AdminOperationsController(
+        UserManager<IdentityUser> userManager,
+        ILogger<AdminOperationsController> logger)
         : ControllerBase
     {
 
@@ -66,13 +68,30 @@ namespace BlogApp.API.Controllers
                 return BadRequest(new { message = "No pending creator access request found" });
             }
 
-            if (isApproved)
+            var roles = await userManager.GetRolesAsync(user);
+            if (isApproved && !roles.Contains("Creator"))
             {
-                await userManager.AddToRoleAsync(user, "Creator");
+                var addRoleResult = await userManager.AddToRoleAsync(user, "Creator");
+                if (!addRoleResult.Succeeded)
+                {
+                    return IdentityOperationFailed(
+                        user.Id,
+                        "The Creator role could not be granted. The request remains pending.",
+                        addRoleResult);
+                }
+
                 //TODO: server-side token invalidation and refresh mechanism - For Phase 2
             }
 
-            await RemoveCreatorRequestClaim(user);
+            var removeClaimsResult = await RemoveCreatorRequestClaims(user);
+            if (!removeClaimsResult.Succeeded)
+            {
+                var detail = isApproved
+                    ? "Creator access may have been granted, but the request claims could not be removed. Verify the user's role before retrying."
+                    : "The request claims could not be removed, so the request remains pending.";
+
+                return IdentityOperationFailed(user.Id, detail, removeClaimsResult);
+            }
 
             return Ok(new
             {
@@ -83,16 +102,36 @@ namespace BlogApp.API.Controllers
             });
         }
 
-        private async Task RemoveCreatorRequestClaim(IdentityUser user)
+        private async Task<IdentityResult> RemoveCreatorRequestClaims(IdentityUser user)
         {
-            await userManager.RemoveClaimAsync(user, new Claim("creator_request", "true"));
-
             var claims = await userManager.GetClaimsAsync(user);
-            var timestampClaim = claims.FirstOrDefault(c => c.Type == "creator_requested_at");
-            if (timestampClaim != null)
-            {
-                await userManager.RemoveClaimAsync(user, timestampClaim);
-            }
+            var requestClaims = claims
+                .Where(claim =>
+                    (claim.Type == "creator_request" && claim.Value == "true") ||
+                    claim.Type == "creator_requested_at")
+                .ToList();
+
+            return requestClaims.Count == 0
+                ? IdentityResult.Success
+                : await userManager.RemoveClaimsAsync(user, requestClaims);
+        }
+
+        private IActionResult IdentityOperationFailed(
+            string userId,
+            string detail,
+            IdentityResult result)
+        {
+            var errors = string.Join("; ", result.Errors.Select(error =>
+                $"{error.Code}: {error.Description}"));
+            logger.LogError(
+                "Creator access update failed for user {UserId}. Identity errors: {Errors}",
+                userId,
+                errors);
+
+            return Problem(
+                title: "Creator access update failed",
+                detail: detail,
+                statusCode: StatusCodes.Status500InternalServerError);
         }
     }
 }
