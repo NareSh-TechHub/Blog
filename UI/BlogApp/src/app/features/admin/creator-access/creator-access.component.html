@@ -2,7 +2,14 @@
   <h2>Creator Access Requests</h2>
 </div>
 
-<div class="table-frame">
+<div *ngIf="toastMessage" class="creator-access-toast" role="status" aria-live="polite">
+  {{ toastMessage }}
+</div>
+<p *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</p>
+<p *ngIf="isLoading" role="status">Loading creator access requests...</p>
+<p *ngIf="!isLoading && !errorMessage && requests.length === 0">No pending creator access requests.</p>
+
+<div class="table-frame" *ngIf="!isLoading && requests.length > 0">
   <table class="admin-table">
     <thead>
       <tr>
@@ -13,11 +20,17 @@
     </thead>
     <tbody>
       <tr *ngFor="let request of requests">
-        <td>{{ request.name }}</td>
-        <td>{{ request.dateRequested }}</td>
+        <td>{{ request.userName }}</td>
+        <td>{{ request.requestedAt | date:'M/d/yyyy' }}</td>
         <td class="actions-cell">
-          <span class="approve-action" aria-hidden="true">✓</span>
-          <span class="reject-action" aria-hidden="true">×</span>
+          <button type="button" class="approve-action"
+          [disabled]="processingUserIds.has(request.userId)"
+          [attr.aria-label]="'Approve creator access for ' + request.userName"
+          title="Approve request" (click)="handleRequest(request, true)">✓</button>
+          <button type="button" class="reject-action"
+          [disabled]="processingUserIds.has(request.userId)"
+          [attr.aria-label]="'Reject creator access for ' + request.userName"
+          title="Reject request" (click)="handleRequest(request, false)">×</button>
         </td>
       </tr>
     </tbody>

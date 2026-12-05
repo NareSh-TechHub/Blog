@@ -9,6 +9,20 @@
   font-weight: 650;
 }
 
+.creator-access-toast {
+  position: fixed;
+  z-index: 2100;
+  top: 1rem;
+  right: 1rem;
+  max-width: min(28rem, calc(100vw - 2rem));
+  padding: 0.85rem 1.1rem;
+  border: 1px solid #a3cfbb;
+  border-radius: 0.4rem;
+  background: #d1e7dd;
+  color: #0f5132;
+  box-shadow: 0 0.35rem 1rem rgb(0 0 0 / 18%);
+}
+
 .table-frame {
   overflow-x: auto;
   border: 1px solid #e5e9ec;
@@ -56,8 +70,18 @@
 .reject-action {
   display: inline-block;
   margin-left: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   font-size: 1.2rem;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.approve-action:disabled,
+.reject-action:disabled {
+  cursor: wait;
+  opacity: 0.55;
 }
 
 .approve-action {
