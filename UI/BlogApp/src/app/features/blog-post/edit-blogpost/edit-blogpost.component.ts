@@ -6,6 +6,8 @@ import { BlogPost } from '../models/blog-post.model';
 import { CategoryService } from '../../category/services/category.service';
 import { Category } from '../../category/models/category.model';
 import { UpdateBlogPost } from '../models/update-blog-post-model';
+import { firstValueFrom } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-edit-blogpost',
@@ -17,6 +19,15 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
   model? : BlogPost;
   categories$? : Observable<Category[]>;
   selectedCategories? : string[];
+  featuredImageUploading = false;
+  featuredImageError = '';
+
+  get featuredImagePreviewUrl(): string {
+    const imageUrl = this.model?.featuredImageUrl ?? '';
+    return imageUrl.startsWith('/') && !imageUrl.startsWith('//')
+      ? `${environment.apiBaseUrl}${imageUrl}`
+      : imageUrl;
+  }
 
   routeSubscription? : Subscription;
   updateBlogPostSubscription ? : Subscription;
@@ -56,6 +67,11 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
   }
 
   onFormSubmit(): void {
+    if(this.featuredImageUploading)
+    {
+      return;
+    }
+
     if(this.model && this.id)
     {
       var updatedBlogPost : UpdateBlogPost = {
@@ -78,8 +94,40 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
     }
   }
 
+  async onFeaturedImageSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+
+    if (!file || !this.model) {
+      return;
+    }
+
+    this.featuredImageError = '';
+    if (file.type && !file.type.startsWith('image/')) {
+      this.featuredImageError = 'Choose an image file.';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      this.featuredImageError = 'Images must be 10 MB or smaller.';
+      return;
+    }
+
+    this.featuredImageUploading = true;
+    try {
+      const response = await firstValueFrom(this.blogPostService.uploadImage(file));
+      this.model.featuredImageUrl = response.url;
+    } catch (error) {
+      console.error('Unable to upload the featured image.', error);
+      this.featuredImageError = 'The featured image could not be uploaded. Use a valid JPEG, PNG, GIF, or WebP image.';
+    } finally {
+      this.featuredImageUploading = false;
+    }
+  }
+
   onDelete() : void {
-    if(this.id){
+    if(this.id && !this.featuredImageUploading){
       this.deleteBlogPostSubscription = this.blogPostService.deleteBlogPost(this.id).subscribe({
         next : (response) => {
           this.router.navigateByUrl('/admin/blogposts')

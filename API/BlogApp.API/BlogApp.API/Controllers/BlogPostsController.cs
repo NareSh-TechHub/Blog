@@ -4,6 +4,7 @@ using BlogApp.API.Repositories.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BlogApp.API.Controllers
 {
@@ -28,11 +29,15 @@ namespace BlogApp.API.Controllers
             if (request.PublishedDate.Kind != DateTimeKind.Utc)
                 return BadRequest("PublishedDate must be a UTC timestamp.");
 
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId))
+                return Unauthorized("The authenticated user ID is missing.");
+
             //Convert DTO to Domain model
             var blogPost = new BlogPost()
             {
                 Title = request.Title,
-                UserId = request.UserId,
+                UserId = userId,
                 Content = request.Content,
                 FeaturedImageUrl = request.FeaturedImageUrl,
                 IsVisbile = request.IsVisbile,

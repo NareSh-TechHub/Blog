@@ -3,6 +3,7 @@ using BlogApp.API.Repositories.Implementation;
 using BlogApp.API.Repositories.Interface;
 using BlogApp.API.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -88,6 +89,16 @@ builder.Services.AddScoped<IBlogPostRepository, BlogPostRepository>();
 builder.Services.AddScoped<SeedDataService>();
 
 var app = builder.Build();
+var configuredImagePath = builder.Configuration["ImageStorage:Path"];
+var imageDirectory = string.IsNullOrWhiteSpace(configuredImagePath)
+    ? Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "BlogApp",
+        "images")
+    : Path.IsPathRooted(configuredImagePath)
+        ? configuredImagePath
+        : Path.Combine(app.Environment.ContentRootPath, configuredImagePath);
+Directory.CreateDirectory(imageDirectory);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -97,6 +108,17 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(imageDirectory),
+    RequestPath = "/uploads/blog-images",
+    OnPrepareResponse = context =>
+    {
+        context.Context.Response.Headers["Cache-Control"] = "public,max-age=31536000,immutable";
+        context.Context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    }
+});
 
 app.UseCors(options =>
 {

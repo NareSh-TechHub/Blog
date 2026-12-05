@@ -13,6 +13,15 @@ export class BlogPostService {
 
   constructor(private http : HttpClient) { }
 
+  uploadImage(file: File): Observable<{ url: string }> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<{ url: string }>(
+      `${environment.apiBaseUrl}/api/blogpost-images`,
+      formData
+    );
+  }
+
   createBlogPost(data:AddBlogPost) : Observable<BlogPost> {
     return this.http.post<BlogPost>(`${environment.apiBaseUrl}/api/blogposts`,data);
   }
