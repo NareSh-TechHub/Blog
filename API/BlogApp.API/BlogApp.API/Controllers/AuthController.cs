@@ -55,7 +55,8 @@ namespace BlogApp.API.Controllers
             {
                 UserId = user.Id,
                 Email = user.Email!,
-                Token = token
+                Token = token,
+                Roles = await _userManager.GetRolesAsync(user)
             };
 
             return Ok(response);
@@ -82,7 +83,8 @@ namespace BlogApp.API.Controllers
             {
                 UserId = user.Id,
                 Email = user.Email!,
-                Token = token
+                Token = token,
+                Roles = await _userManager.GetRolesAsync(user)
             };
 
             return Ok(response);

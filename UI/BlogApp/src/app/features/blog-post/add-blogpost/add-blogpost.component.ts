@@ -1,4 +1,5 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { AddBlogPost } from '../models/add-blog-post.model';
 import { BlogPostService } from '../services/blog-post.service';
 import { Router } from '@angular/router';
@@ -42,6 +43,7 @@ export class AddBlogpostComponent implements OnInit, OnDestroy {
 
   constructor(private blogpostSerive : BlogPostService,
     private router : Router,
+    private route: ActivatedRoute,
     private categoryService : CategoryService){
     this.model = {
       title : '',
@@ -68,7 +70,7 @@ export class AddBlogpostComponent implements OnInit, OnDestroy {
     this.blogpostSerive.createBlogPost(this.model)
     .subscribe({
       next : (response) => {
-        this.router.navigateByUrl('/admin/blogposts');
+        this.router.navigateByUrl(this.route.snapshot.data['postListUrl'] ?? '/admin/blogposts');
       }
     });
   }

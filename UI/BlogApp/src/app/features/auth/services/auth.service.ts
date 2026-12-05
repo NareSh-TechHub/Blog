@@ -13,7 +13,15 @@ export class AuthService {
 
   constructor(private http: HttpClient) {
     const stored = localStorage.getItem('user');
-    if (stored) this.userSubject.next(JSON.parse(stored));
+    if (stored) {
+      const user = JSON.parse(stored) as Omit<LoginResponse, 'roles'> & { roles?: string[] | null };
+      this.userSubject.next({
+        userId: user.userId,
+        email: user.email,
+        token: user.token,
+        roles: Array.isArray(user.roles) ? user.roles : []
+      });
+    }
   }
 
   login(request: LoginRequest): Observable<LoginResponse> {

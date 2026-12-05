@@ -8,7 +8,7 @@ export class AdminGuard implements CanActivate {
 
   canActivate(): boolean | UrlTree {
     const user = this.authService.getUser();
-    const isAdmin = user?.roles.some(role =>
+    const isAdmin = user?.roles?.some(role =>
       role.toLowerCase() === 'admin' || role.toLowerCase() === 'superadmin'
     );
 

@@ -6,13 +6,18 @@
       </button>
       <div class="collapse navbar-collapse" id="navbarSupportedContent">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item">
-            <a class="nav-link active white-text mt-2 mb-2" aria-current="page" [routerLink]="['/admin/categories']">Categories</a>
-          </li>
-          <li class="nav-item dropdown">
-            <!-- Restore role-based visibility when needed: *ngIf="user$ | async as user" && isAdminUser(user.roles) -->
-            <a class="btn nav-control" routerLink="/admin">Admin</a>
-          </li>
+          <ng-container *ngIf="user$ | async as user">
+            <li class="nav-item" *ngIf="isAdminUser(user.roles)">
+              <a class="nav-link active white-text mt-2 mb-2" aria-current="page"
+              [routerLink]="['/admin/categories']">Categories</a>
+            </li>
+            <li class="nav-item" *ngIf="isAdminUser(user.roles)">
+              <a class="btn nav-control" routerLink="/admin">Admin</a>
+            </li>
+            <li class="nav-item" *ngIf="isCreatorUser(user.roles)">
+              <a class="btn nav-control" routerLink="/creator">Creator</a>
+            </li>
+          </ng-container>
         </ul>
         <form class="d-flex" role="search">
           <input class="form-control nav-control custom-search" type="search" placeholder="Search for blog or Category..." aria-label="Search"/>

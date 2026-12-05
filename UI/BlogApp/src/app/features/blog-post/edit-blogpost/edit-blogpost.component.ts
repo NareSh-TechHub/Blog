@@ -19,6 +19,7 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
   model? : BlogPost;
   categories$? : Observable<Category[]>;
   selectedCategories? : string[];
+  canDeletePost = false;
   featuredImageUploading = false;
   featuredImageError = '';
 
@@ -44,6 +45,7 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
   
   ngOnInit(): void {
     this.categories$ = this.categoryService.getCategories();
+    this.canDeletePost = this.route.snapshot.data['canDeletePosts'] === true;
 
     this.routeSubscription = this.route.paramMap
     .subscribe({
@@ -75,7 +77,6 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
     if(this.model && this.id)
     {
       var updatedBlogPost : UpdateBlogPost = {
-        author : this.model.author,
         content : this.model.content,
         featuredImageUrl : this.model.featuredImageUrl,
         publishedDate : this.model.publishedDate,
@@ -88,7 +89,7 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
 
       this.updateBlogPostSubscription = this.blogPostService.updateBlogPost(this.id,updatedBlogPost).subscribe({
         next : (response) => {
-          this.router.navigateByUrl('/admin/blogposts')
+          this.navigateToPostList();
         }
       })
     }
@@ -127,14 +128,18 @@ export class EditBlogpostComponent implements OnInit,OnDestroy {
   }
 
   onDelete() : void {
-    if(this.id && !this.featuredImageUploading){
+    if(this.id && this.canDeletePost && !this.featuredImageUploading){
       this.deleteBlogPostSubscription = this.blogPostService.deleteBlogPost(this.id).subscribe({
         next : (response) => {
-          this.router.navigateByUrl('/admin/blogposts')
+          this.navigateToPostList();
         }
       });
     }
     
+  }
+
+  private navigateToPostList(): void {
+    this.router.navigateByUrl(this.route.snapshot.data['postListUrl'] ?? '/admin/blogposts');
   }
 
 

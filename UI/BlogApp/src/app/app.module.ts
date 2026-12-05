@@ -20,8 +20,9 @@ import { LandingComponent } from './features/landing/landing.component';
 import { FooterComponent } from './Core/Components/footer/footer.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard/admin-dashboard.component';
 import { CreatorAccessComponent } from './features/admin/creator-access/creator-access.component';
-import { AdminBlogPostListComponent } from './features/admin/blog-post-list/admin-blog-post-list.component';
+import { PostDashboardListComponent } from './features/blog-post/post-dashboard-list/post-dashboard-list.component';
 import { AdminCategoryListComponent } from './features/admin/category-list/admin-category-list.component';
+import { CreatorDashboardComponent } from './features/creator/creator-dashboard/creator-dashboard.component';
 
 @NgModule({
   declarations: [
@@ -39,8 +40,9 @@ import { AdminCategoryListComponent } from './features/admin/category-list/admin
     LandingComponent,
     AdminDashboardComponent,
     CreatorAccessComponent,
-    AdminBlogPostListComponent,
+    PostDashboardListComponent,
     AdminCategoryListComponent,
+    CreatorDashboardComponent,
   ],
   imports: [
     BrowserModule,

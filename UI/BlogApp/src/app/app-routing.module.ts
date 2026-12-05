@@ -9,13 +9,18 @@ import { RegisterComponent } from './features/auth/register/register.component';
 import { LandingComponent } from './features/landing/landing.component';
 import { AdminDashboardComponent } from './features/admin/admin-dashboard/admin-dashboard.component';
 import { CreatorAccessComponent } from './features/admin/creator-access/creator-access.component';
-import { AdminBlogPostListComponent } from './features/admin/blog-post-list/admin-blog-post-list.component';
+import { PostDashboardListComponent } from './features/blog-post/post-dashboard-list/post-dashboard-list.component';
 import { AdminCategoryListComponent } from './features/admin/category-list/admin-category-list.component';
+import { AdminGuard } from './features/admin/admin-dashboard/admin.guard';
+import { CreatorDashboardComponent } from './features/creator/creator-dashboard/creator-dashboard.component';
+import { CreatorGuard } from './features/creator/creator.guard';
 
 const routes: Routes = [
   {
     path: 'admin',
     component: AdminDashboardComponent,
+    canActivate: [AdminGuard],
+    data: { dashboardRoot: '/admin', isAdminDashboard: true },
     children: [
       {
         path: '',
@@ -32,11 +37,13 @@ const routes: Routes = [
       },
       {
         path: 'blogposts/add',
-        component: AddBlogpostComponent
+        component: AddBlogpostComponent,
+        data: { postListUrl: '/admin/blogposts' }
       },
       {
         path: 'blogposts/:id',
-        component: EditBlogpostComponent
+        component: EditBlogpostComponent,
+        data: { postListUrl: '/admin/blogposts', canDeletePosts: true }
       },
       {
         path: 'categories',
@@ -44,11 +51,38 @@ const routes: Routes = [
       },
       {
         path: 'blogposts',
-        component: AdminBlogPostListComponent
+        component: PostDashboardListComponent
       },
       {
         path: 'creator-access',
         component: CreatorAccessComponent
+      }
+    ]
+  },
+  {
+    path: 'creator',
+    component: CreatorDashboardComponent,
+    canActivate: [CreatorGuard],
+    data: { dashboardRoot: '/creator', isAdminDashboard: false },
+    children: [
+      {
+        path: '',
+        redirectTo: 'blogposts',
+        pathMatch: 'full'
+      },
+      {
+        path: 'blogposts/add',
+        component: AddBlogpostComponent,
+        data: { postListUrl: '/creator/blogposts' }
+      },
+      {
+        path: 'blogposts/:id',
+        component: EditBlogpostComponent,
+        data: { postListUrl: '/creator/blogposts', canDeletePosts: false }
+      },
+      {
+        path: 'blogposts',
+        component: PostDashboardListComponent
       }
     ]
   },

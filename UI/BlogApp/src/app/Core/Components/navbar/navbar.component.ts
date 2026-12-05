@@ -22,10 +22,14 @@ export class NavbarComponent {
     return this.getDisplayName(email).charAt(0);
   }
 
-  isAdminUser(roles: string[]): boolean {
-    return roles.some(role =>
+  isAdminUser(roles: string[] | null | undefined): boolean {
+    return (roles ?? []).some(role =>
       role.toLowerCase() === 'admin' || role.toLowerCase() === 'superadmin'
     );
+  }
+
+  isCreatorUser(roles: string[] | null | undefined): boolean {
+    return (roles ?? []).some(role => role.toLowerCase() === 'creator');
   }
 
   onLogout(): void {

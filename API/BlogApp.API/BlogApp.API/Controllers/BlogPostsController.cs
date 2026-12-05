@@ -24,6 +24,7 @@ namespace BlogApp.API.Controllers
 
         //POST : {apibaseUrl}/api/blogposts
         [HttpPost]
+        [Authorize(Roles = "Creator,Admin,SuperAdmin")]
         public async Task<IActionResult> CreateAsync([FromBody] CreateBlogPostRequestDto request)
         {
             if (request.PublishedDate.Kind != DateTimeKind.Utc)
@@ -85,9 +86,23 @@ namespace BlogApp.API.Controllers
 
         //GET : {apibaseUrl}/api/blogposts
         [HttpGet]
+        [Authorize(Roles = "Creator,Admin,SuperAdmin")]
         public async Task<IActionResult> GetAllBlogPosts()
         {
-            var blogposts = await _blogPostRepository.GetAllAsync();
+            var isAdmin = IsAdminUser();
+            IEnumerable<BlogPost> blogposts;
+            if (isAdmin)
+            {
+                blogposts = await _blogPostRepository.GetAllAsync();
+            }
+            else
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (string.IsNullOrWhiteSpace(userId))
+                    return Unauthorized("The authenticated user ID is missing.");
+
+                blogposts = await _blogPostRepository.GetByUserIdAsync(userId);
+            }
 
             //Convert domain model to Dto
 
@@ -120,12 +135,17 @@ namespace BlogApp.API.Controllers
         //GET : {apibaseUrl}/api/blogposts/{id}
         [HttpGet]
         [Route("{id:Guid}")]
+        [Authorize(Roles = "Creator,Admin,SuperAdmin")]
         public async Task<IActionResult> GetBlogPostById(Guid id)
         {
             var blogPost = await _blogPostRepository.GetByIdAync(id);
 
             if (blogPost is null)
                 return NotFound();
+
+            if (!IsAdminUser() &&
+                blogPost.UserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+                return Forbid();
 
             //Convert Domain model to DTO
             var response = new BlogPostDto
@@ -153,17 +173,26 @@ namespace BlogApp.API.Controllers
         //PUT : {apibaseUrl}/api/blogposts
         [HttpPut]
         [Route("{id:Guid}")]
+        [Authorize(Roles = "Creator,Admin,SuperAdmin")]
         public async Task<IActionResult> EditBlogPost([FromRoute] Guid id, UpdateBlogPostRequestDto request)
         {
             if (request.PublishedDate.Kind != DateTimeKind.Utc)
                 return BadRequest("PublishedDate must be a UTC timestamp.");
+
+            var existingBlogPost = await _blogPostRepository.GetByIdAync(id);
+            if (existingBlogPost is null)
+                return NotFound();
+
+            if (!IsAdminUser() &&
+                existingBlogPost.UserId != User.FindFirstValue(ClaimTypes.NameIdentifier))
+                return Forbid();
 
             //Convert Dto to Domain
             var blogPost = new BlogPost
             {
                 Id = id,
                 Title = request.Title,
-                UserId = request.UserId,
+                UserId = existingBlogPost.UserId,
                 Content = request.Content,
                 FeaturedImageUrl = request.FeaturedImageUrl,
                 IsVisbile = request.IsVisbile,
@@ -215,6 +244,7 @@ namespace BlogApp.API.Controllers
         //DELETE : {apibaseUrl}/api/blogposts/id
         [HttpDelete]
         [Route("{id:Guid}")]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         public async Task<IActionResult> DeleteBlogPost([FromRoute] Guid id)
         {
             var blogPost = await _blogPostRepository.DeleteBlogPostAsync(id);
@@ -223,6 +253,11 @@ namespace BlogApp.API.Controllers
                 return NotFound();
 
             return NoContent();
+        }
+
+        private bool IsAdminUser()
+        {
+            return User.IsInRole("Admin") || User.IsInRole("SuperAdmin");
         }
     }
 }

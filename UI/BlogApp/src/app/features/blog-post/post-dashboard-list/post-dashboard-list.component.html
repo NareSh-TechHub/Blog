@@ -1,0 +1,51 @@
+<div class="page-heading">
+  <h2>Blog Posts</h2>
+  <a class="create-button" [routerLink]="[dashboardRoot, 'blogposts', 'add']">＋ New Post</a>
+</div>
+
+<p *ngIf="errorMessage" class="alert alert-danger" role="alert">{{ errorMessage }}</p>
+<p *ngIf="isLoading" role="status">Loading posts...</p>
+<p *ngIf="!isLoading && !errorMessage && posts.length === 0">No posts yet.</p>
+
+<div class="table-frame" *ngIf="!isLoading && posts.length > 0">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Date</th>
+        <th class="actions-heading">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let post of posts">
+        <td>{{ post.title }}</td>
+        <td>
+          <ng-container *ngIf="post.categories.length > 0; else noCategory">
+            {{ post.categories[0].categoryName }}
+          </ng-container>
+          <ng-template #noCategory>Uncategorized</ng-template>
+        </td>
+        <td>{{ post.publishedDate | date:'M/d/yyyy' }}</td>
+        <td class="actions-cell">
+          <a class="edit-action"
+          [routerLink]="[dashboardRoot, 'blogposts', post.id]"
+          [attr.aria-label]="'Edit ' + post.title" title="Edit post">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M13.5 8.5v4a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>
+              <path d="m6 10 .4-2.2 6.7-6.7 2.2 2.2-6.7 6.7L6 10Z M11.8 1.8 14 4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+            </svg>
+          </a>
+          <button *ngIf="isAdminDashboard" class="delete-action" type="button"
+          [disabled]="deletingPostIds.has(post.id)" (click)="onDelete(post)"
+          [attr.aria-label]="'Delete ' + post.title" title="Delete post">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5.5 1h5l.7 1.5H14v1.7H2V2.5h2.8L5.5 1ZM3.2 5h9.6l-.6 9H3.8l-.6-9Z" fill="currentColor"/>
+              <path d="M6.2 6.5v5.5M9.8 6.5v5.5" stroke="#fff" stroke-linecap="round" stroke-width=".9"/>
+            </svg>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

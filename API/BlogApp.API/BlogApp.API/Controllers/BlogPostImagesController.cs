@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace BlogApp.API.Controllers
 {
-    [Authorize]
+    [Authorize(Roles = "Creator,Admin,SuperAdmin")]
     [ApiController]
     [Route("api/blogpost-images")]
     public class BlogPostImagesController : ControllerBase

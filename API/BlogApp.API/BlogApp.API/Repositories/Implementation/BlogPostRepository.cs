@@ -27,6 +27,14 @@ namespace BlogApp.API.Repositories.Implementation
             return await _dbContext.BlogPosts.Include(x=>x.Categories).ToListAsync();
         }
 
+        public async Task<IEnumerable<BlogPost>> GetByUserIdAsync(string userId)
+        {
+            return await _dbContext.BlogPosts
+                .Include(x => x.Categories)
+                .Where(x => x.UserId == userId)
+                .ToListAsync();
+        }
+
         public async Task<BlogPost?> GetByIdAync(Guid id)
         {
             return await _dbContext.BlogPosts.Include(x => x.Categories).FirstOrDefaultAsync(x => x.Id == id);   
